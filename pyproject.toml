@@ -92,3 +92,4 @@ ignore = [
 [tool.ruff.format]
 quote-style = "double"
 docstring-code-format = true
+extend-exclude = ["*.html"]

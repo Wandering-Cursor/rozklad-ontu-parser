@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset='utf-8'>
+        <link rel='icon' href='favicon.ico' type='image/x-icon'>
+        <link rel='shortcut icon' href='favicon.ico' type='image/x-icon'>
+        <link rel="stylesheet" href="style/button.css">
+        <script type="text/javascript" src="js/jquery.min.js"></script>
+        <title>Розклад перескладань</title>
+        <script>
+            $(document).ready(function () {
+                $('.faculty').change(function () {
+                    $(".f_form").submit();
+                });
+            });
+            $(document).on("click", ".code-button", function (event) {
+                $(this).parent().find(".code-show").toggle();
+            });
+            $(document).on("click", "#Slider", function (event) {
+                $("#HeadUser").toggle();
+            });
+        </script>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body {
+                background-color: #b2dcff;
+                margin: 0;
+                padding: 0;
+            }
+            #Slider {
+                position: fixed;
+                left: 100%;
+                top: 0px;
+                margin-left: -52px;
+                z-index: 99;
+                border-radius: 0;
+            }
+
+            .HeadViewSettingsBody a {
+                color: #f0f44a;
+                text-align: center;
+                font-size: 18px;
+                font-weight: bold;
+                text-decoration: none;
+            }
+            .HeadViewSettingsBody {
+                margin:auto;
+                width:100%;
+                max-width: 800px;
+                background-color: #8ad2e6;
+                min-height: 80px;
+            }
+
+            .HeadUserBody {
+                color: #333;
+                background: linear-gradient(to top, #abe4f8 0%,#74d0f4 100%);
+                padding: 0px 5px;
+                font-size: 14px;
+                width: 210px;
+                position: fixed;
+                border: 1px solid #000000;
+                border-top: 5px;
+                border-radius: 0 0 15px 15px;
+                box-sizing: border-box;
+                left: 100%;
+                top: -1px;
+                z-index: 98;
+                margin-left: -210px;
+                display: none;
+            }
+
+            .HeadUserBody a {
+                color: #000;
+                cursor: pointer;
+                text-decoration: none;
+            }
+
+            .thisweek {
+                color: #DC0022;
+                text-align: center;
+                font-size: 18px;
+                font-weight: bolder;
+            }
+            .nextweek {
+                color: #DB7DAC;
+                text-align: center;
+                font-size: 18px;
+                font-weight: bolder;
+            }
+            .FixedTables td, .FixedTables th{
+                border:1px solid black;
+            }
+            .FixedTables tr:nth-child(2n) {
+                background: #e5f3ff;
+            }
+            .FixedTables thead{
+                position:sticky;
+                top: 0;
+            }
+            .weekday,.lessons {
+                background-color:#4caeff;
+                color:white;
+                font-size: 1.5em;
+                text-shadow: 1px 1px 2px black;
+            }
+            .main-head {
+                background-color:#4caeff;
+                color:white;
+                font-size: 1em;
+                text-shadow: 1px 1px 2px black;
+                text-align: center;
+            }
+
+            .vertically{
+                writing-mode: vertical-lr;
+                text-orientation: upright;
+            }
+            .sub_data {
+                margin:1px;
+            }
+            .sub_data+.sub_data {
+                border-top: 1px solid black;
+                padding-top:1em;
+            }
+            .code-show {
+                font-size: 0.8em;
+                display: none;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="button small blue" id="Slider">Меню</div>
+        <div id="HeadUser" class="HeadUserBody">
+            <div id="panel">
+                <span class="small_name padding_top">Ви увійшли як Гість</span><br>
+                <a href=login.php class="small_name green_color">Авторизуватись?</a><br>
+                <span class="small_name">Сьoгодні: 23.12. 2026р.</span><br><img src='images/icons/16x16/star.png' width="16" height="16" alt='Одна зірка' title='Одна зірка'><hr>
+                <div class=accordion>
+                    <img src='images/icons/16x16/bell.png' width="16" height="16" alt="Дистанційне навчання"><a href="http://moodle.ontu.edu.ua">Дистанційне навчання</a><br>
+                    <img src='images/icons/16x16/table.png' width="16" height="16" alt="Розклад" ><a href="guest_main.php">Розклад</a><br>
+                    <img src='images/icons/16x16/info_rhombus.png' width="16" height="16" alt="Розклад екзаменів"><a href="view_exam_guest_2.php">Розклад екзаменів</a><br>
+                    <img src='images/icons/16x16/application_side_boxes.png' width="16" height="16" alt="Розклад перескладань"><a href="view_reassignment_guest.php">Розклад перескладань</a><br>
+                    <img src='images/icons/16x16/information.png' width="16" height="16" alt="Розклад дистанційного модулю"><a href="distant_module.php">Розклад дист. модулю</a><hr>
+                    <a href=logout.php>Вийти з системи</a>
+                </div >
+            </div>
+        </div>
+        <div  class='HeadViewSettingsBody'>
+            <div style='width:70px; height:70px; float:left; margin-right:10px;'><a href='https://ontu.edu.ua'><img src='images/gerb.png' width='70' height='70' alt="Герб"/></a></div>
+            <div style='text-align:center;'> <a href='https://ontu.edu.ua'>ОДЕСЬКИЙ НАЦІОНАЛЬНИЙ ТЕХНОЛОГІЧНИЙ УНІВЕРСИТЕТ</a><br />
+                <span  style='color:#DC0022;  text-align:center;font-size:20px;font-weight:bolder; '>
+                    <em>ЕЛЕКТРОННИЙ РОЗКЛАД ЗАНЯТЬ на <span  style='color:#B20808;'>2 семестр </span>2025-2026 навчального року</em></span>
+            </div >
+            <div style='color:#2A2AFF;text-align:center;font-size:18px;font-weight:bolder;display:inline-block'>Структурний підрозділ:
+                <form  class='f_form' method='post' style='display:inline-block;'>
+                    <select name='faculty' class=faculty>
+                        <option value='' ></option>
+                                                    <option value='84730' >Підготовче відділення ВШВО</option>
+                                    <option value='84731' >Навчально-науковий інститут харчових технологій ім. М.О Грішина</option>
+                                    <option value='84732' >Навчально-науковий інститут економіки, управління і бізнесу ім. Г.В. Вейнштейна</option>
+                                    <option value='84733' >Навчально-науковий інститут зернового, переробного і хлібопекарського бізнесу ім. К.А. Богомаза</option>
+                                    <option value='84734' >Навчально-науковий інститут готельно-ресторанного і туристичного бізнесу та енології ім. О.О. Преображенського.</option>
+                                    <option value='84735' >Навчально-науковий інститут комп'ютерної інженерії, автоматизації, робототехніки та програмування ім. П.М. Платонова</option>
+                                    <option value='84736' >Навчально-науковий інститут холоду, кріотехнологій та екоенергетики ім. В.С. Мартиновського</option>
+                            </select>
+                </form></div>
+        </div >
+        <div style='margin-top:10px;'>
+            <h3>Розклад перескладань</h3>
+        </div>
+            </body>
+    

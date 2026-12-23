@@ -1,8 +1,11 @@
+import datetime
+from dataclasses import dataclass
 from functools import cached_property
 
 from bs4.element import Tag
 
 from ontu_parser.dataclasses.base import BaseTag
+from ontu_parser.dataclasses.group import GroupOption
 from ontu_parser.dataclasses.pair import StudentsPair, TeachersPair
 from ontu_parser.utils.logging import main_logger
 
@@ -123,7 +126,9 @@ class StudentsSchedule(BaseSchedule):
         """Parses bs4 tags to list of Pair objects"""
         prepared_tags: list[StudentsPair] = []
         for tag in tags:
-            prepared_tags.append(StudentsPair.from_tag(tag, subgroup_id=self.subgroup_id))
+            prepared_tags.append(
+                StudentsPair.from_tag(tag, subgroup_id=self.subgroup_id)
+            )
         return prepared_tags
 
     def _get_week(self) -> dict[str, list[StudentsPair | TeachersPair]]:
@@ -189,3 +194,31 @@ class TeacherSchedule(BaseSchedule):
             self._schedule_data[day_name] = prepared_days  # pyright: ignore[reportArgumentType]
 
         return self._schedule_data
+
+
+@dataclass
+class MakeupPair:
+    from_date: datetime.date
+    to_date: datetime.date
+
+    title: str
+    teacher: str
+
+    details: str
+
+
+@dataclass
+class MakeupDay:
+    date: datetime.date
+    makeups: dict[int, MakeupPair]
+
+
+@dataclass
+class GroupMakeupSchedule:
+    group: GroupOption
+    days: list[MakeupDay]
+
+
+@dataclass
+class MakeupSchedule:
+    groups: list[GroupMakeupSchedule]

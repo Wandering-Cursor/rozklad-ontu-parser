@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from functools import cached_property
 
 from attrs import define
@@ -74,3 +75,9 @@ class Faculty(BaseTag):
             return f"{self.prefix} {name}".strip()
 
         return name.strip()
+
+
+@dataclass
+class FacultyOption:
+    id_value: str | int
+    title: str

@@ -10,11 +10,14 @@ from ontu_parser.dataclasses import (
     TeacherSchedule,
 )
 from ontu_parser.dataclasses.base import BaseClass
+from ontu_parser.dataclasses.faculty import FacultyOption
+from ontu_parser.dataclasses.group import GroupOption
 from ontu_parser.dataclasses.pair import StudentsPair, TeachersPair
+from ontu_parser.dataclasses.schedule import GroupMakeupSchedule, MakeupSchedule
 from ontu_parser.dataclasses.sender import SenderOptions
 from ontu_parser.errors import ParsingError
 from ontu_parser.utils.request_sender import AsyncRequestSender
-from ontu_parser.utils.text import trim_text
+from ontu_parser.utils.text import remove_newlines, trim_text
 
 
 class AsyncParser(BaseClass):
@@ -44,7 +47,9 @@ class AsyncParser(BaseClass):
             raise ParsingError(
                 message=str(e),
                 content=trim_text(
-                    response.content.decode("utf-8", errors="ignore") if response.content else ""
+                    response.content.decode("utf-8", errors="ignore")
+                    if response.content
+                    else ""
                 ),
                 underlying_error=e,
             ) from e
@@ -55,7 +60,9 @@ class AsyncParser(BaseClass):
             raise ParsingError(
                 "Response has no content!",
                 content=trim_text(
-                    response.content.decode("utf-8", errors="ignore") if response.content else ""
+                    response.content.decode("utf-8", errors="ignore")
+                    if response.content
+                    else ""
                 ),
                 underlying_error=None,
             )
@@ -128,7 +135,10 @@ class AsyncParser(BaseClass):
         return list(
             filter(
                 None,
-                [await self.get_extramural(faculty) for faculty in await self.get_faculties()],
+                [
+                    await self.get_extramural(faculty)
+                    for faculty in await self.get_faculties()
+                ],
             )
         )
 
@@ -203,7 +213,9 @@ class AsyncParser(BaseClass):
         if group_id:
             return (await self.get_group_schedule(group_id, all_time=all_time)).week
         if teacher_id:
-            return (await self.get_teachers_schedule(teacher_id, all_time=all_time)).week
+            return (
+                await self.get_teachers_schedule(teacher_id, all_time=all_time)
+            ).week
         raise ValueError("No group or teacher id provided!")
 
     async def get_group_schedule(
@@ -324,3 +336,130 @@ class AsyncParser(BaseClass):
         )
 
         return [Teacher.from_tag(tag) for tag in teacher_tiles]
+
+    async def get_makeup_schedule_faculties(self) -> list[FacultyOption]:
+        makeup_faculties_response = await self.sender.send_request(
+            method="GET",
+            endpoint="view_reassignment_guest.php",
+        )
+        makeup_faculties_page = self._get_page(makeup_faculties_response)
+
+        faculties_selector = makeup_faculties_page.find(
+            name="select",
+            attrs={
+                "name": "faculty",
+                "class": "faculty",
+            },
+        )
+        if not faculties_selector:
+            raise ParsingError(
+                "No faculties selector found!", content=str(makeup_faculties_page)
+            )
+
+        faculties_tags = faculties_selector.find_all(name="option")
+        if not faculties_tags:
+            raise ParsingError(
+                "No faculties found!", content=str(makeup_faculties_page)
+            )
+
+        # Skip an empty option (with no value)
+        faculties_tags = filter(lambda tag: tag.attrs.get("value"), faculties_tags)
+
+        return [
+            FacultyOption(
+                id_value=tag.attrs.get("value"), title=remove_newlines(tag.string or "")
+            )
+            for tag in faculties_tags
+        ]
+
+    async def _makeup_schedule_response(
+        self,
+        faculty: FacultyOption | str | int,
+    ) -> Response:
+        faculty_id = None
+        if isinstance(faculty, FacultyOption):
+            faculty_id = str(faculty.id_value)
+        elif isinstance(faculty, (str, int)):
+            faculty_id = str(faculty)
+
+        if not faculty_id:
+            raise ValueError("Invalid faculty provided!")
+
+        return await self.sender.send_request(
+            method="POST",
+            endpoint="view_reassignment_guest.php",
+            params={
+                "faculty": faculty_id,
+            },
+        )
+
+    async def get_makeup_schedule(
+        self,
+        faculty: FacultyOption | str | int,
+    ) -> MakeupSchedule:
+        schedule = await self._makeup_schedule_response(faculty)
+        schedule_page = self._get_page(schedule)
+
+        schedule_table = schedule_page.find(
+            name="table",
+            attrs={
+                # I'm not sure why, just to narrow it down a little bit
+                "class": "FixedTables",
+            },
+        )
+
+        if not schedule_table:
+            raise ParsingError("No schedule table found!", content=str(schedule_page))
+
+        table = []
+        for row in schedule_table.find_all(name="tr"):
+            cells = row.find_all(name="td")
+            if not cells:
+                headers = [
+                    remove_newlines(th.get_text()) for th in row.find_all(name="th")
+                ]
+                table.append(headers)
+                continue
+
+            table.append([remove_newlines(cell.get_text()) for cell in cells])
+
+        return MakeupSchedule([])
+
+    async def get_makeup_schedule_groups(
+        self,
+        faculty: FacultyOption | str | int,
+    ) -> list[GroupOption]:
+        schedule = await self._makeup_schedule_response(faculty)
+        schedule_page = self._get_page(schedule)
+
+        headers = schedule_page.find("thead").find_all(
+            name="th",
+            attrs={
+                "class": "main-head",
+            },
+        )
+
+        groups = []
+        for header in headers:
+            names = header.find_all("h4")
+            if not names:
+                continue
+
+            group_title = names[0].string or ""
+            subgroup = names[1].string if len(names) > 1 else ""
+            groups.append(
+                GroupOption(
+                    faculty=faculty,
+                    name=remove_newlines(group_title),
+                    subgroup=remove_newlines(subgroup),
+                )
+            )
+
+        return groups
+
+    async def get_makeup_schedule_for_a_group(
+        self,
+        faculty: FacultyOption | str | int,
+        group: Group | str | int,
+    ) -> GroupMakeupSchedule:
+        pass

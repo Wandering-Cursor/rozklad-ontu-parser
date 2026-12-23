@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from functools import cached_property
 from typing import Any
 
@@ -5,6 +6,7 @@ from attrs import define
 from bs4.element import Tag
 
 from ontu_parser.dataclasses.base import BaseTag
+from ontu_parser.dataclasses.faculty import FacultyOption
 from ontu_parser.utils.logging import main_logger
 
 
@@ -86,3 +88,18 @@ class Group(BaseTag):
             return None
 
         return classes[0]
+
+
+@dataclass
+class GroupOption:
+    faculty: FacultyOption | str
+
+    name: str
+    subgroup: str | None
+
+    @property
+    def full_name(self) -> str:
+        """Returns the full name of the group, including subgroup if available"""
+        if self.subgroup:
+            return f"{self.name}[{self.subgroup}]"
+        return self.name
