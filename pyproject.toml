@@ -1,6 +1,6 @@
 [project]
 name = "ontu-parser"
-version = "1.0.2"
+version = "1.1.0"
 description = "Parser for the Schedule of the Odessa National Technical University (ONTU) schedule website."
 readme = "README.md"
 authors = [
